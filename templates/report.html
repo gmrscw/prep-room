@@ -21,11 +21,12 @@
     <p class="subhead">{{ session.role }} · {{ session.level }} · {{ session.mode }}</p>
 
     <div class="panel">
+      <div class="panel-clip"></div>
       <div class="panel-body">
         <div class="report-head">
           <div>
             <div class="score-big">{{ "%.1f"|format(session.overall_score or 0) }}<span>/10</span></div>
-            <p style="color:var(--text-secondary); max-width:48ch; margin-top:14px; line-height:1.55;">{{ session.summary }}</p>
+            <p style="color:var(--parchment-dim); max-width:48ch; margin-top:14px;">{{ session.summary }}</p>
           </div>
           {% set v = (session.verdict or '').upper() %}
           <div class="stamp {{ 'ready' if 'READY' in v and 'NOT' not in v and 'NEEDS' not in v else ('needs-prep' if v else '') }}">
@@ -51,7 +52,7 @@
           {% endfor %}
         </ul>
 
-        <div style="margin-top:32px; display:flex; gap:12px; flex-wrap:wrap;">
+        <div style="margin-top:32px; display:flex; gap:12px;">
           <a href="{{ url_for('index') }}" class="btn btn-primary">Run another mock interview</a>
           <a href="{{ url_for('history') }}" class="btn btn-ghost">View all sessions</a>
         </div>

@@ -20,6 +20,7 @@
     <p class="subhead">{{ session.level }} · answer honestly, this transcript is what gets scored.</p>
 
     <div class="panel">
+      <div class="panel-clip"></div>
       <div class="panel-body">
         <div class="transcript" id="transcript">
           {% for ex in exchanges %}
@@ -44,7 +45,7 @@
 
         <div id="live-area"></div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:28px; gap:16px; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:28px;">
           <button class="btn btn-ghost" id="end-btn">End & get report</button>
           <span class="timer-badge" id="turn-counter"></span>
         </div>
@@ -96,7 +97,7 @@
       liveArea.innerHTML = `<div class="loading-line"><span class="loading-dot"></span> Interviewer is thinking...</div>`;
       const res = await fetch(`/api/interview/${sessionId}/next`, { method: 'POST' });
       const data = await res.json();
-      if (!res.ok) { liveArea.innerHTML = `<p style="color:var(--danger)">${data.error}</p>`; return; }
+      if (!res.ok) { liveArea.innerHTML = `<p style="color:var(--clay)">${data.error}</p>`; return; }
 
       currentExchange = { id: data.exchange_id, question: data.question };
       questionCount = data.seq;
