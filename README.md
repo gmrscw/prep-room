@@ -1,5 +1,7 @@
 # Prep Room — AI Interview Prep Bot
 
+**🔗 Live demo:** [your-actual-url.onrender.com](https://your-actual-url.onrender.com) *(may take 30-50s to load if idle — free tier cold start)*
+
 Project 05 in the portfolio series. A mock-interview app that generates
 role-specific questions, scores your spoken/typed answers, and files a
 final evaluation report — like sitting a real interview loop.
