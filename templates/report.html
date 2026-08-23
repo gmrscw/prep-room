@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report — Prep Room</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <a href="{{ url_for('index') }}" class="brand">Prep Room<span class="dot">.</span></a>
+      <nav>
+        <a href="{{ url_for('history') }}">Past sessions</a>
+        <a href="{{ url_for('index') }}">New session</a>
+      </nav>
+    </header>
+
+    <p class="eyebrow">Case file #{{ session.id }} · closed</p>
+    <h1 class="headline">Evaluation report</h1>
+    <p class="subhead">{{ session.role }} · {{ session.level }} · {{ session.mode }}</p>
+
+    <div class="panel">
+      <div class="panel-body">
+        <div class="report-head">
+          <div>
+            <div class="score-big">{{ "%.1f"|format(session.overall_score or 0) }}<span>/10</span></div>
+            <p style="color:var(--text-secondary); max-width:48ch; margin-top:14px; line-height:1.55;">{{ session.summary }}</p>
+          </div>
+          {% set v = (session.verdict or '').upper() %}
+          <div class="stamp {{ 'ready' if 'READY' in v and 'NOT' not in v and 'NEEDS' not in v else ('needs-prep' if v else '') }}">
+            {{ session.verdict or 'Pending' }}
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <p class="eyebrow">Transcript & scoring</p>
+        <ul class="report-list">
+          {% for ex in exchanges %}
+          <li>
+            <div class="q">Q{{ ex.seq }}. {{ ex.question }}</div>
+            {% if ex.answer %}
+              <div class="meta">Score: {{ ex.score if ex.score is not none else '—' }}/10
+                {% if ex.feedback %} · {{ ex.feedback.verdict }}{% endif %}
+              </div>
+            {% else %}
+              <div class="meta">Not answered</div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+
+        <div style="margin-top:32px; display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="{{ url_for('index') }}" class="btn btn-primary">Run another mock interview</a>
+          <a href="{{ url_for('history') }}" class="btn btn-ghost">View all sessions</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

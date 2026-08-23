@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Past sessions — Prep Room</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <a href="{{ url_for('index') }}" class="brand">Prep Room<span class="dot">.</span></a>
+      <nav>
+        <a href="{{ url_for('index') }}">New session</a>
+      </nav>
+    </header>
+
+    <p class="eyebrow">Filed away</p>
+    <h1 class="headline">Past sessions</h1>
+    <p class="subhead">Every mock interview you've run, most recent first.</p>
+
+    {% if sessions %}
+      {% for s in sessions %}
+        <a class="history-row" href="{{ url_for('report', session_id=s.id) if s.status == 'complete' else url_for('interview', session_id=s.id) }}">
+          <div>
+            <div class="role">{{ s.role }}</div>
+            <div class="meta">{{ s.level }} · {{ s.mode }} · {{ s.created_at[:10] }}</div>
+          </div>
+          <span class="verdict-tag">{{ s.verdict if s.status == 'complete' else 'in progress' }}</span>
+        </a>
+      {% endfor %}
+    {% else %}
+      <div class="panel">
+        <div class="panel-body empty-state">
+          No sessions filed yet. <a href="{{ url_for('index') }}">Start your first mock interview →</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

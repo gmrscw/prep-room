@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Prep Bot — Prep Room</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <a href="{{ url_for('index') }}" class="brand">Prep Room<span class="dot">.</span></a>
+      <nav>
+        <a href="{{ url_for('history') }}">Past sessions</a>
+      </nav>
+    </header>
+
+    <p class="eyebrow">Before you're called in</p>
+    <h1 class="headline">Tell us who you're interviewing to be.</h1>
+    <p class="subhead">Set the role, the level, and — if you like — your resume. We'll run a mock interview built around exactly that, and hand you a scored report when it's done.</p>
+
+    <div class="panel">
+      <div class="panel-body">
+        <form id="setup-form">
+          <div class="field">
+            <label for="role">Target role</label>
+            <input type="text" id="role" name="role" placeholder="e.g. Backend Engineer, Data Analyst, SDE-1" required>
+          </div>
+
+          <div class="field">
+            <label for="level">Seniority level</label>
+            <select id="level" name="level">
+              <option>Entry-level</option>
+              <option>Junior</option>
+              <option>Mid-level</option>
+              <option>Senior</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Interview mode</label>
+            <div class="mode-row">
+              <label class="mode-chip active">
+                <input type="radio" name="mode" value="technical" checked> Technical
+              </label>
+              <label class="mode-chip">
+                <input type="radio" name="mode" value="behavioral"> Behavioral
+              </label>
+              <label class="mode-chip">
+                <input type="radio" name="mode" value="dsa"> DSA round
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="resume_text">Resume text <span style="color:var(--text-muted); text-transform:none; letter-spacing:0; font-weight:400;">(optional)</span></label>
+            <textarea id="resume_text" name="resume_text" placeholder="Paste your resume text here for personalized questions..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submit-btn">Enter the room →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.mode-chip input').forEach(input => {
+      input.addEventListener('change', () => {
+        document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+        input.closest('.mode-chip').classList.add('active');
+      });
+    });
+
+    const form = document.getElementById('setup-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Setting up...';
+
+      const formData = new FormData(form);
+      try {
+        const res = await fetch("{{ url_for('new_session') }}", { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+        window.location.href = data.redirect;
+      } catch (err) {
+        alert(err.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Enter the room →';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Interview — Prep Room</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <a href="{{ url_for('index') }}" class="brand">Prep Room<span class="dot">.</span></a>
+      <nav>
+        <a href="{{ url_for('history') }}">Past sessions</a>
+      </nav>
+    </header>
+
+    <p class="eyebrow">Case file #{{ session.id }} · {{ session.mode }}</p>
+    <h1 class="headline">{{ session.role }}</h1>
+    <p class="subhead">{{ session.level }} · answer honestly, this transcript is what gets scored.</p>
+
+    <div class="panel">
+      <div class="panel-body">
+        <div class="transcript" id="transcript">
+          {% for ex in exchanges %}
+          <div class="turn interviewer">
+            <span class="from">Interviewer — Q{{ ex.seq }}</span>
+            <div class="bubble">{{ ex.question }}</div>
+          </div>
+          {% if ex.answer %}
+          <div class="turn candidate">
+            <span class="from">You</span>
+            <div class="bubble">{{ ex.answer }}</div>
+          </div>
+          {% if ex.feedback %}
+          <div class="eval-strip">
+            <span class="score">{{ ex.score }}/10</span>
+            <span>{{ ex.feedback.verdict }}</span>
+          </div>
+          {% endif %}
+          {% endif %}
+          {% endfor %}
+        </div>
+
+        <div id="live-area"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:28px; gap:16px; flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="end-btn">End & get report</button>
+          <span class="timer-badge" id="turn-counter"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sessionId = {{ session.id }};
+    const transcriptEl = document.getElementById('transcript');
+    const liveArea = document.getElementById('live-area');
+    const endBtn = document.getElementById('end-btn');
+    const turnCounter = document.getElementById('turn-counter');
+
+    let currentExchange = null;
+    let questionCount = {{ exchanges|length }};
+
+    function updateCounter() {
+      turnCounter.textContent = `Question ${questionCount}`;
+    }
+    updateCounter();
+
+    function addInterviewerTurn(seq, question) {
+      const div = document.createElement('div');
+      div.className = 'turn interviewer';
+      div.innerHTML = `<span class="from">Interviewer — Q${seq}</span><div class="bubble">${escapeHtml(question)}</div>`;
+      transcriptEl.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    function renderAnswerForm(exchangeId, question) {
+      liveArea.innerHTML = `
+        <div class="field answer-box">
+          <label for="answer-input">Your answer</label>
+          <textarea id="answer-input" placeholder="Type your answer..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="answer-btn">Submit answer</button>
+      `;
+      document.getElementById('answer-btn').addEventListener('click', () => submitAnswer(exchangeId, question));
+    }
+
+    async function fetchNextQuestion() {
+      liveArea.innerHTML = `<div class="loading-line"><span class="loading-dot"></span> Interviewer is thinking...</div>`;
+      const res = await fetch(`/api/interview/${sessionId}/next`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) { liveArea.innerHTML = `<p style="color:var(--danger)">${data.error}</p>`; return; }
+
+      currentExchange = { id: data.exchange_id, question: data.question };
+      questionCount = data.seq;
+      updateCounter();
+      addInterviewerTurn(data.seq, data.question);
+      liveArea.innerHTML = '';
+      renderAnswerForm(data.exchange_id, data.question);
+    }
+
+    async function submitAnswer(exchangeId, question) {
+      const answerInput = document.getElementById('answer-input');
+      const answer = answerInput.value.trim();
+      if (!answer) return;
+
+      const div = document.createElement('div');
+      div.className = 'turn candidate';
+      div.innerHTML = `<span class="from">You</span><div class="bubble">${escapeHtml(answer)}</div>`;
+      transcriptEl.appendChild(div);
+
+      liveArea.innerHTML = `<div class="loading-line"><span class="loading-dot"></span> Scoring your answer...</div>`;
+
+      const res = await fetch(`/api/interview/${sessionId}/answer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ exchange_id: exchangeId, answer, question }),
+      });
+      const data = await res.json();
+      liveArea.innerHTML = '';
+
+      let evalDiv = null;
+      if (res.ok) {
+        evalDiv = document.createElement('div');
+        evalDiv.className = 'eval-strip';
+        evalDiv.innerHTML = `<span class="score">${data.evaluation.score}/10</span><span>${escapeHtml(data.evaluation.verdict || '')}</span>`;
+        transcriptEl.appendChild(evalDiv);
+      }
+
+      liveArea.innerHTML = `<button class="btn btn-primary" id="next-btn">Next question →</button>`;
+      document.getElementById('next-btn').addEventListener('click', fetchNextQuestion);
+      if (evalDiv) evalDiv.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    endBtn.addEventListener('click', async () => {
+      endBtn.disabled = true;
+      endBtn.textContent = 'Compiling report...';
+      const res = await fetch(`/api/interview/${sessionId}/finish`, { method: 'POST' });
+      const data = await res.json();
+      if (data.redirect) window.location.href = data.redirect;
+    });
+
+    // Kick off with the first question if none exist yet
+    if (questionCount === 0) {
+      fetchNextQuestion();
+    } else {
+      liveArea.innerHTML = `<button class="btn btn-primary" id="next-btn">Next question →</button>`;
+      document.getElementById('next-btn').addEventListener('click', fetchNextQuestion);
+    }
+  </script>
+</body>
+</html>
