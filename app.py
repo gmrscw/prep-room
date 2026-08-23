@@ -143,6 +143,8 @@ def history():
     return render_template("history.html", sessions=sessions)
 
 
+# Database initialize (gunicorn + local dono ke liye)
+db.init_db()
+
 if __name__ == "__main__":
-    db.init_db()
     app.run(debug=True, port=5000)
