@@ -5,14 +5,28 @@ role-specific questions, scores your spoken/typed answers, and files a
 final evaluation report — like sitting a real interview loop.
 
 ## Features
-- **Question generation** — technical, behavioral, or DSA questions tailored to role + seniority (Groq, Llama 3.3 70B)
+- **Question generation** — technical, behavioral, or DSA questions tailored to role + seniority (Groq API)
 - **Resume-aware questions** — paste your resume; a lightweight FAISS index (TF-IDF vectors, no model download needed) pulls relevant chunks into the prompt
 - **Live scoring** — every answer gets a 0-10 score plus strengths/improvements, checked against STAR structure for behavioral questions
 - **Final report** — an overall score, a READY / NEEDS PREP / NOT READY verdict, and a full transcript
 - **Session history** — every past mock interview saved to SQLite
 
 ## Stack
-Flask · Groq API (Llama 3.3 70B) · SQLite · FAISS + scikit-learn (TF-IDF) · vanilla HTML/CSS/JS frontend
+Flask · Groq API (openai/gpt-oss-120b) · SQLite · FAISS + scikit-learn (TF-IDF) · vanilla HTML/CSS/JS frontend
+
+## Screenshots
+
+**Setup — target role, level, and resume**
+![Setup screen](screenshots/01-setup-filled.png)
+
+**Mock interview — live transcript and scoring**
+![Interview transcript](screenshots/02-interview-transcript.png)
+
+**Evaluation report — overall score and verdict**
+![Evaluation report](screenshots/03-report-stamp.png)
+
+**Session history**
+![Past sessions](screenshots/04-history.png)
 
 ## Setup
 
